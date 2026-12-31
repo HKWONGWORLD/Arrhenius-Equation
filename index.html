@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Arrhenius Lab · 阿列紐斯實驗室</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Warm decorative background sunbeams & floating subtle blobs -->
+  <div class="bg-decor" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Confetti canvas for joyful celebrations -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="38" height="38">
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F6A23C"/>
+                <stop offset="100%" stop-color="#D96B43"/>
+              </linearGradient>
+            </defs>
+            <path d="M18 8h12v5l9 19a7 7 0 0 1-6.3 10H15.3A7 7 0 0 1 9 32l9-19V8z" fill="#FFF7EB" stroke="url(#logoGrad)" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M13 30h22l2.6 5.5a4 4 0 0 1-3.6 5.5H14a4 4 0 0 1-3.6-5.5L13 30z" fill="url(#logoGrad)" opacity="0.88"/>
+            <circle cx="20" cy="34" r="2.2" fill="#FFF8EE"/>
+            <circle cx="27" cy="37" r="1.8" fill="#FFF8EE"/>
+            <circle cx="24" cy="23" r="2.2" fill="#4E8B6E"/>
+            <circle cx="28" cy="18" r="1.5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1 data-i18n="appTitle">Arrhenius Lab</h1>
+          <p data-i18n="appSubtitle">Macro · Micro · Experiments · Eₐ</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="star-pill" id="star-pill" aria-live="polite">
+          <span class="star-icon">⭐</span>
+          <span id="star-count">0</span>
+        </div>
+
+        <button class="pill-btn soft-btn" id="btn-formula" type="button">
+          <span>📘</span>
+          <span class="hide-xs" data-i18n="guideBtn">Formula Card</span>
+        </button>
+
+        <button class="pill-btn soft-btn" id="btn-sound" type="button" aria-pressed="true" title="Toggle Sound">
+          <span id="sound-icon">🔊</span>
+        </button>
+
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" data-lang="en">EN</button>
+          <button type="button" class="lang-btn" data-lang="zh">繁中</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Journey Step Navigation -->
+    <nav class="stage-nav" aria-label="Learning stages">
+      <button type="button" class="stage-tab active" data-stage="explore">
+        <span class="tab-emoji">🔬</span>
+        <span class="tab-text">
+          <strong data-i18n="navExplore">1. Explore</strong>
+          <small data-i18n="navExploreSub">Macro & Micro</small>
+        </span>
+        <span class="tab-dot" id="dot-explore"></span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="lab">
+        <span class="tab-emoji">🧪</span>
+        <span class="tab-text">
+          <strong data-i18n="navLab">2. Virtual Lab</strong>
+          <small data-i18n="navLabSub">Collect Data</small>
+        </span>
+        <span class="tab-dot" id="dot-lab"></span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="calculate">
+        <span class="tab-emoji">📐</span>
+        <span class="tab-text">
+          <strong data-i18n="navCalc">3. Find Eₐ</strong>
+          <small data-i18n="navCalcSub">Two-Point / Graph</small>
+        </span>
+        <span class="tab-dot" id="dot-calculate"></span>
+      </button>
+      <button type="button" class="stage-tab" data-stage="report">
+        <span class="tab-emoji">🏆</span>
+        <span class="tab-text">
+          <strong data-i18n="navReport">4. Mastery</strong>
+          <small data-i18n="navReportSub">Report & Quiz</small>
+        </span>
+        <span class="tab-dot" id="dot-report"></span>
+      </button>
+    </nav>
+
+    <!-- Main Stage Content -->
+    <main class="stage-main">
+      <!-- ==================== STAGE 1: EXPLORE (COCKPIT LAYOUT) ==================== -->
+      <section class="stage-panel active" id="stage-explore">
+        <!-- Slim Header Strip: Title + Live Color-Coded Equation -->
+        <div class="explore-hero-strip">
+          <div class="explore-hero-title">
+            <h2 data-i18n="exploreTitle">See the Arrhenius Equation Come Alive</h2>
+            <p class="explore-hero-lead" data-i18n="exploreLead">Slide temperature and activation energy to watch both the flask (macro) and colliding molecules (micro) react together!</p>
+          </div>
+          <div class="live-eq-card live-eq-compact" aria-live="polite">
+            <div class="live-eq-formula">
+              <span class="eq-term eq-k" id="eq-val-k">k = —</span>
+              <span class="eq-op">=</span>
+              <span class="eq-term eq-a" id="eq-val-a">A</span>
+              <span class="eq-op">·</span>
+              <span class="eq-term eq-exp" id="eq-val-exp">e<sup>−Eₐ/RT</sup></span>
+            </div>
+            <div class="live-eq-legend">
+              <span class="lg-k" data-i18n="eqCaptionK">Rate constant</span>
+              <span class="lg-a" data-i18n="eqCaptionA">Frequency & orientation</span>
+              <span class="lg-exp" data-i18n="eqCaptionExp">Fraction with E ≥ Eₐ</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tactile Control Deck (Top, right above all 4 live views — zero scrolling!) -->
+        <div class="card control-deck explore-control-bar">
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>🌡️ <strong data-i18n="tempLabel">Temperature</strong></span>
+              <span class="slider-val" id="explore-temp-display">298 K (25 °C)</span>
+            </div>
+            <input type="range" id="explore-temp" min="273" max="373" step="1" value="298" class="warm-slider slider-temp" />
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-label">
+              <span>⛰️ <strong data-i18n="eaLabel">Activation Energy (Eₐ)</strong></span>
+              <span class="slider-val" id="explore-ea-display">55 kJ mol⁻¹</span>
+            </div>
+            <input type="range" id="explore-ea" min="35" max="90" step="1" value="55" class="warm-slider slider-ea" />
+          </div>
+
+          <div class="slider-group toggle-group">
+            <button type="button" class="catalyst-btn" id="btn-catalyst" aria-pressed="false">
+              <span class="cat-spark">✨</span>
+              <span id="catalyst-text" data-i18n="catalystOff">No Catalyst</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 2×2 Synchronized Visual Cockpit (Macro + Micro / MB + Energy Profile) -->
+        <div class="explore-cockpit-grid">
+          <!-- Macroscopic Flask Card -->
+          <div class="card view-card macro-card">
+            <div class="card-head compact-head">
+              <h3><span class="badge-dot macro-dot"></span><span data-i18n="macroViewTitle">Macroscopic View</span></h3>
+              <span class="chip chip-amber" data-i18n="macroViewBadge">Lab Flask</span>
+            </div>
+            <div class="macro-stage-body">
+              <div class="canvas-frame cream-frame">
+                <canvas id="macro-canvas" width="420" height="270"></canvas>
+              </div>
+              <div class="macro-side-panel">
+                <div class="macro-readout-stack">
+                  <div class="readout-box">
+                    <small data-i18n="rateLabel">Rate Constant k</small>
+                    <strong id="macro-k-val">1.00</strong>
+                  </div>
+                  <div class="readout-box accent">
+                    <small data-i18n="relRateLabel">vs 298 K</small>
+                    <strong id="macro-rel-val">1.0×</strong>
+                  </div>
+                  <div class="readout-box sage">
+                    <small data-i18n="fractionLabel">Fraction ≥ Eₐ</small>
+                    <strong id="macro-frac-val">—</strong>
+                  </div>
+                </div>
+                <div class="macro-action-stack">
+                  <button type="button" class="primary-btn compact-btn" id="btn-batch-test">
+                    <span>⏱️</span>
+                    <span id="batch-btn-text" data-i18n="batchTestBtn">Time a Fresh Beaker!</span>
+                  </button>
+                  <div class="batch-status" id="batch-status"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Microscopic Collision Chamber Card -->
+          <div class="card view-card micro-card">
+            <div class="card-head compact-head">
+              <h3><span class="badge-dot micro-dot"></span><span data-i18n="microViewTitle">Microscopic View</span></h3>
+              <div class="head-right">
+                <span class="chip chip-teal" data-i18n="microViewBadge">Collision Chamber</span>
+                <button type="button" class="mini-btn" id="btn-reset-counts" data-i18n="resetCounters">Clear</button>
+              </div>
+            </div>
+            <div class="micro-stage-body">
+              <div class="canvas-frame cream-frame">
+                <canvas id="micro-canvas" width="480" height="270"></canvas>
+              </div>
+              <div class="micro-side-panel">
+                <div class="collision-counters">
+                  <div class="cc-item cc-eff">
+                    <span class="cc-dot"></span>
+                    <small data-i18n="effectiveCount">Effective</small>
+                    <strong id="count-effective">0</strong>
+                  </div>
+                  <div class="cc-item cc-low">
+                    <span class="cc-dot"></span>
+                    <small data-i18n="bouncedCount">Too Slow</small>
+                    <strong id="count-low">0</strong>
+                  </div>
+                  <div class="cc-item cc-ang">
+                    <span class="cc-dot"></span>
+                    <small data-i18n="wrongAngleCount">Wrong Angle</small>
+                    <strong id="count-angle">0</strong>
+                  </div>
+                </div>
+                <p class="tap-hint compact-hint" data-i18n="tapHint">Tap inside the chamber to energize molecules!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Maxwell–Boltzmann Energy Distribution -->
+          <div class="card chart-card">
+            <div class="card-head compact-head">
+              <div>
+                <h3 data-i18n="mbTitle">Maxwell–Boltzmann Energy Distribution</h3>
+                <p class="card-sub compact-sub" data-i18n="mbDesc">Shaded area = fraction of molecules with E ≥ Eₐ (e^(−Eₐ/RT))</p>
+              </div>
+            </div>
+            <div class="canvas-frame paper-frame chart-frame ep-chart-frame">
+              <canvas id="mb-canvas" width="460" height="220"></canvas>
+            </div>
+            <div class="ep-note-pill compact-ep-note mb-note-pill" data-i18n="mbExplain">What it shows: How molecules spread across kinetic energies at a given T. Heating shifts & flattens the curve right — expanding the shaded tail (E ≥ Eₐ) that can react!</div>
+          </div>
+
+          <!-- Energy Profile Diagram -->
+          <div class="card chart-card">
+            <div class="card-head compact-head ep-card-head">
+              <div>
+                <h3 data-i18n="epTitle">Energy Profile Diagram</h3>
+              </div>
+              <div class="exo-endo-toggle" role="group" aria-label="Reaction enthalpy scenario">
+                <button type="button" class="seg-btn active" data-rxntype="exo" data-i18n="exoShort">Exo</button>
+                <button type="button" class="seg-btn" data-rxntype="endo" data-i18n="endoShort">Endo</button>
+                <button type="button" class="seg-btn" data-rxntype="exo_multi" data-i18n="exoMultiShort">Exo (2-step)</button>
+                <button type="button" class="seg-btn" data-rxntype="endo_multi" data-i18n="endoMultiShort">Endo (2-step)</button>
+              </div>
+            </div>
+            <div class="canvas-frame paper-frame chart-frame ep-chart-frame">
+              <canvas id="ep-canvas" width="460" height="220"></canvas>
+            </div>
+            <div class="ep-note-pill compact-ep-note" id="ep-note-pill" data-i18n="epNoteExo">Key idea: Eₐ > 0 even when ΔH < 0! A catalyst lowers both Eₐ(fwd) and Eₐ(rev) equally — ΔH never changes.</div>
+          </div>
+        </div>
+
+        <!-- Single-Row Mini Discovery Quests + Next Step -->
+        <div class="card quests-card quests-strip">
+          <div class="quests-strip-label">🌟 <span data-i18n="missionsTitle">Quests</span></div>
+          <div class="quests-list quests-inline-list" id="quests-list">
+            <div class="quest-item" id="quest-1">
+              <span class="quest-check">○</span>
+              <span data-i18n="mission1">Raise T until k is at least 3× faster than 298 K!</span>
+            </div>
+            <div class="quest-item" id="quest-2">
+              <span class="quest-check">○</span>
+              <span data-i18n="mission2">Switch ON the catalyst to lower the Eₐ barrier!</span>
+            </div>
+            <div class="quest-item" id="quest-3">
+              <span class="quest-check">○</span>
+              <span data-i18n="mission3">Tap the chamber or time a fresh beaker!</span>
+            </div>
+          </div>
+          <button type="button" class="primary-btn compact-btn cta-btn" data-go-stage="lab" data-i18n="nextToLab">Go to Virtual Lab →</button>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 2: VIRTUAL LAB ==================== -->
+      <section class="stage-panel" id="stage-lab">
+        <div class="section-intro">
+          <div>
+            <h2 data-i18n="labTitle">Run Real-Style Kinetics Experiments</h2>
+            <p data-i18n="labLead">Pick a reaction, change the water-bath temperature, mix reagents, and time each run. Collect 2+ runs for Two-Point or 5+ runs for Graphical!</p>
+          </div>
+        </div>
+
+        <!-- Reaction Selector Cards -->
+        <div class="reaction-picker" id="reaction-picker"></div>
+
+        <!-- Main Bench + Lab Notebook Split -->
+        <div class="lab-grid">
+          <!-- Interactive Wet-Lab Bench -->
+          <div class="card bench-card">
+            <div class="bench-header">
+              <div>
+                <h3 id="lab-rxn-title">Disappearing Cross</h3>
+                <div class="rxn-eq" id="lab-rxn-eq"></div>
+              </div>
+              <span class="chip chip-amber" id="lab-proxy-chip">Proxy: 1/t</span>
+            </div>
+
+            <!-- Live Bench Canvas -->
+            <div class="bench-canvas-wrap">
+              <canvas id="lab-canvas" width="560" height="320"></canvas>
+              <div class="stopwatch-overlay">
+                <span class="sw-label" data-i18n="elapsedLabel">Stopwatch</span>
+                <strong id="lab-stopwatch">0.0</strong>
+                <span class="sw-unit" data-i18n="virtualSec">s (virtual)</span>
+              </div>
+              <div class="bench-feedback-toast" id="bench-toast"></div>
+            </div>
+
+            <p class="bench-hint" id="lab-rxn-hint"></p>
+
+            <!-- Bench Controls -->
+            <div class="bench-controls">
+              <div class="temp-stepper-box">
+                <div class="slider-label">
+                  <span>🌡️ <strong data-i18n="tempSelect">Bath Temperature</strong></span>
+                  <span class="slider-val" id="lab-temp-display">30 °C (303 K)</span>
+                </div>
+                <div class="temp-stepper-row">
+                  <button type="button" class="step-btn" id="lab-temp-minus" aria-label="Decrease temperature">−5°</button>
+                  <input type="range" id="lab-temp-slider" min="20" max="65" step="5" value="30" class="warm-slider slider-temp" />
+                  <button type="button" class="step-btn" id="lab-temp-plus" aria-label="Increase temperature">+5°</button>
+                </div>
+              </div>
+
+              <div class="bench-toggles-row">
+                <div class="mini-seg" aria-label="Simulation speed">
+                  <span class="mini-seg-label" data-i18n="speedLabel">Sim Speed</span>
+                  <button type="button" class="seg-btn" data-speed="1">1×</button>
+                  <button type="button" class="seg-btn active" data-speed="4">4×</button>
+                  <button type="button" class="seg-btn" data-speed="8">8×</button>
+                </div>
+                <div class="mini-seg" aria-label="Timing mode">
+                  <span class="mini-seg-label" data-i18n="sensorModeLabel">Timing Mode</span>
+                  <button type="button" class="seg-btn active" data-mode="manual" data-i18n="modeManual">Manual Stop</button>
+                  <button type="button" class="seg-btn" data-mode="auto" data-i18n="modeAuto">Auto-Sensor</button>
+                </div>
+              </div>
+
+              <div class="bench-action-row">
+                <button type="button" class="primary-btn big-action-btn" id="btn-lab-action">
+                  <span id="lab-action-icon">🧪</span>
+                  <span id="lab-action-text" data-i18n="actionBtn">Pour HCl & Start!</span>
+                </button>
+              </div>
+              <div class="proxy-note" id="lab-proxy-note"></div>
+            </div>
+          </div>
+
+          <!-- Lab Notebook Panel -->
+          <div class="card notebook-card">
+            <div class="card-head">
+              <div>
+                <h3>📓 <span data-i18n="notebookTitle">Lab Notebook</span></h3>
+                <p class="card-sub"><span id="nb-count">0</span> <span data-i18n="pointsCount">points collected</span></p>
+              </div>
+              <label class="toggle-chip">
+                <input type="checkbox" id="chk-show-cols" checked />
+                <span data-i18n="showCalcCols">Show 1/T & ln k</span>
+              </label>
+            </div>
+
+            <div class="progress-banner" id="lab-progress-banner">
+              <div class="pb-bar"><div class="pb-fill" id="lab-progress-fill" style="width:0%"></div></div>
+              <p id="lab-progress-text"></p>
+            </div>
+
+            <div class="table-scroll">
+              <table class="data-table" id="lab-table">
+                <thead>
+                  <tr>
+                    <th data-i18n="colTempC">T (°C)</th>
+                    <th data-i18n="colTempK">T (K)</th>
+                    <th data-i18n="colTime">t (s)</th>
+                    <th id="th-proxy" data-i18n="colRate">Proxy k</th>
+                    <th class="col-calc" data-i18n="colInvT">1/T (×10⁻³ K⁻¹)</th>
+                    <th class="col-calc" data-i18n="colLnK">ln(proxy k)</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="lab-table-body"></tbody>
+              </table>
+              <div class="empty-state" id="lab-empty-state" data-i18n="noTrialsYet">No trials yet — run your first experiment on the left!</div>
+            </div>
+
+            <div class="notebook-footer">
+              <div class="nb-footer-left">
+                <button type="button" class="pill-btn soft-btn small" id="btn-quick-demo" data-i18n="quickDemoBtn">Quick-Fill 5 Runs</button>
+                <button type="button" class="pill-btn ghost-btn small" id="btn-clear-trials" data-i18n="clearRunsBtn">Clear Trials</button>
+              </div>
+              <button type="button" class="primary-btn" id="btn-go-calc" data-go-stage="calculate" data-i18n="goCalculateBtn">Calculate Eₐ →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 3: CALCULATE Ea ==================== -->
+      <section class="stage-panel" id="stage-calculate">
+        <div class="section-intro">
+          <div>
+            <h2 data-i18n="calcTitle">Calculate Activation Energy (Eₐ)</h2>
+            <p data-i18n="calcLead">Use the exact data from your Lab Notebook! Try both methods and compare how close each gets to the true Eₐ.</p>
+          </div>
+          <div class="calc-top-tools">
+            <select id="calc-rxn-select" class="warm-select" aria-label="Choose reaction"></select>
+            <button type="button" class="pill-btn soft-btn" id="btn-open-calc">
+              <span>🧮</span>
+              <span data-i18n="openCalcBtn">Mini Calculator</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Method Switcher -->
+        <div class="method-switcher" role="tablist">
+          <button type="button" class="method-btn active" data-method="twopoint" role="tab">
+            <span>✌️</span>
+            <span data-i18n="methodTwoPoint">(i) Two-Point Method</span>
+            <span class="method-check" id="mc-twopoint"></span>
+          </button>
+          <button type="button" class="method-btn" data-method="graphical" role="tab">
+            <span>📈</span>
+            <span data-i18n="methodGraphical">(ii) Graphical Method</span>
+            <span class="method-check" id="mc-graphical"></span>
+          </button>
+        </div>
+
+        <!-- Locked Placeholder (shown if insufficient data) -->
+        <div class="card locked-card hidden" id="calc-locked-card">
+          <div class="locked-emoji">🧪</div>
+          <h3 data-i18n="lockedTitle">Need More Lab Data!</h3>
+          <p id="calc-locked-msg"></p>
+          <div class="locked-actions">
+            <button type="button" class="primary-btn" data-go-stage="lab" data-i18n="backToLab">Go to Virtual Lab</button>
+            <button type="button" class="pill-btn soft-btn" id="btn-load-sample" data-i18n="loadSampleBtn">Load Sample Data</button>
+          </div>
+        </div>
+
+        <!-- METHOD (i): TWO-POINT METHOD -->
+        <div class="method-panel active" id="panel-twopoint">
+          <div class="card formula-banner">
+            <div class="fb-left">
+              <div class="fb-eq" id="tp-formula-display">
+                ln<span class="frac-inline"><span>k<sub>2</sub></span><span>k<sub>1</sub></span></span>
+                = <span class="frac-inline"><span>E<sub>a</sub></span><span>R</span></span>
+                <span class="paren-block">( <span class="frac-inline"><span>1</span><span>T<sub>1</sub></span></span> − <span class="frac-inline"><span>1</span><span>T<sub>2</sub></span></span> )</span>
+              </div>
+              <small data-i18n="tpUnitNote">Remember: R = 8.31 J K⁻¹ mol⁻¹. Divide by 1000 to convert J → kJ!</small>
+            </div>
+            <div class="fb-toggle">
+              <span data-i18n="tpEqLogToggle">Formula:</span>
+              <button type="button" class="seg-btn active" data-logbase="ln">ln</button>
+              <button type="button" class="seg-btn" data-logbase="log10">log₁₀</button>
+            </div>
+          </div>
+
+          <div class="tp-grid">
+            <!-- Step 1: Select 2 rows -->
+            <div class="card">
+              <h3 data-i18n="tpPickTitle">Step 1 · Tap 2 data rows from your notebook</h3>
+              <p class="card-sub" data-i18n="tpSelectHint">Pick two well-separated temperatures (e.g. ΔT ≥ 20 K) for the most accurate result!</p>
+              <div class="tp-selected-pills">
+                <div class="sel-pill p1">
+                  <small data-i18n="tpPoint1">Point 1 (T₁, k₁)</small>
+                  <strong id="tp-p1-text">—</strong>
+                </div>
+                <div class="sel-pill p2">
+                  <small data-i18n="tpPoint2">Point 2 (T₂, k₂)</small>
+                  <strong id="tp-p2-text">—</strong>
+                </div>
+              </div>
+              <div class="warn-chip hidden" id="tp-close-warn" data-i18n="tpCloseWarn"></div>
+              <div class="mini-note" id="tp-swap-note"></div>
+              <div class="table-scroll">
+                <table class="data-table selectable-table">
+                  <thead>
+                    <tr>
+                      <th></th>
+                      <th data-i18n="colTempC">T (°C)</th>
+                      <th data-i18n="colTempK">T (K)</th>
+                      <th data-i18n="colTime">t (s)</th>
+                      <th id="tp-th-proxy">k</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tp-table-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Step 2: Substitute & Solve -->
+            <div class="card">
+              <h3 data-i18n="tpStep2Title">Step 2 · Substitute & Solve</h3>
+              <div id="tp-workbench">
+                <div class="step-box">
+                  <label for="tp-in-log"><strong id="tp-label-a">1. ln(k₂ / k₁) =</strong></label>
+                  <div class="input-row">
+                    <input type="text" inputmode="decimal" id="tp-in-log" class="warm-input" data-i18n-placeholder="tpPlaceLn" placeholder="e.g. 1.65" />
+                    <span class="step-status" id="tp-st-a"></span>
+                  </div>
+                  <div class="step-hint" id="tp-hint-a"></div>
+                </div>
+
+                <div class="step-box">
+                  <label for="tp-in-inv"><strong>2. (1/T₁ − 1/T₂) =</strong></label>
+                  <div class="input-row">
+                    <input type="text" inputmode="text" id="tp-in-inv" class="warm-input" data-i18n-placeholder="tpPlaceInv" placeholder="e.g. 0.00031 or 3.1e-4" />
+                    <span class="unit-tag">K⁻¹</span>
+                    <span class="step-status" id="tp-st-b"></span>
+                  </div>
+                  <div class="step-hint" id="tp-hint-b"></div>
+                </div>
+
+                <div class="step-box highlight-step">
+                  <label for="tp-in-ea"><strong data-i18n="tpStepC">3. Solve for Activation Energy Eₐ</strong></label>
+                  <div class="input-row">
+                    <input type="text" inputmode="decimal" id="tp-in-ea" class="warm-input big-input" data-i18n-placeholder="tpPlaceEa" placeholder="e.g. 54.0" />
+                    <span class="unit-tag">kJ mol⁻¹</span>
+                    <span class="step-status" id="tp-st-c"></span>
+                  </div>
+                  <div class="step-hint" id="tp-hint-c"></div>
+                </div>
+
+                <div class="calc-actions">
+                  <button type="button" class="primary-btn" id="btn-tp-check" data-i18n="tpCheckBtn">Check My Answer</button>
+                  <button type="button" class="pill-btn soft-btn" id="btn-tp-hint" data-i18n="tpHintBtn">Show Hint</button>
+                  <button type="button" class="pill-btn ghost-btn" id="btn-tp-solve" data-i18n="tpFillBtn">Show Worked Solution</button>
+                </div>
+
+                <div class="feedback-banner hidden" id="tp-feedback"></div>
+                <div class="worked-box hidden" id="tp-worked"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- METHOD (ii): GRAPHICAL METHOD -->
+        <div class="method-panel" id="panel-graphical">
+          <div class="card formula-banner">
+            <div class="fb-left">
+              <div class="fb-eq" id="gr-formula-display">
+                <span class="eq-term eq-k">ln k</span>
+                = <span class="eq-term eq-exp">(−E<sub>a</sub> / R)</span> · <span class="eq-term eq-t">(1/T)</span>
+                + <span class="eq-term eq-a">ln A</span>
+              </div>
+              <small>y = m · x + c &nbsp;·&nbsp; <span data-i18n="grTriangleNote">Read widely spaced points ON the line (not raw data points). Note x-axis unit is ×10⁻³ K⁻¹!</span></small>
+            </div>
+            <div class="fb-toggle fb-badges-col">
+              <div class="fb-toggle">
+                <span data-i18n="tpEqLogToggle">Formula:</span>
+                <button type="button" class="seg-btn active" data-grlogbase="ln">ln</button>
+                <button type="button" class="seg-btn" data-grlogbase="log10">log₁₀</button>
+              </div>
+              <span class="chip chip-teal r-const-chip" data-i18n="rConstBadge">Gas constant: R = 8.31 J K⁻¹ mol⁻¹</span>
+              <span id="gr-line-mode-pill" class="chip chip-amber" data-i18n="grUsingUserLine">Your hand-drawn line</span>
+            </div>
+          </div>
+
+          <div class="gr-grid">
+            <!-- Interactive Arrhenius Plot Canvas -->
+            <div class="card plot-card">
+              <div class="plot-toolbar">
+                <div class="toolbar-toggles">
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="chk-residuals" checked />
+                    <span data-i18n="grShowResiduals">Residuals</span>
+                  </label>
+                  <label class="toggle-chip">
+                    <input type="checkbox" id="chk-triangle" checked />
+                    <span data-i18n="grShowTriangle">Slope Triangle</span>
+                  </label>
+                </div>
+                <button type="button" class="pill-btn soft-btn small" id="btn-toggle-autofit" data-i18n="grShowBestFit">Auto Best-Fit</button>
+              </div>
+
+              <div class="canvas-wrap-touch">
+                <canvas id="arrhenius-canvas" width="600" height="400"></canvas>
+              </div>
+
+              <div class="plot-stats-row">
+                <div class="stat-pill">
+                  <small data-i18n="grFitQuality">Line Fit Quality</small>
+                  <strong id="gr-fit-quality">—</strong>
+                </div>
+                <div class="stat-pill">
+                  <small data-i18n="grSlopeLabel">Measured Slope (m)</small>
+                  <strong id="gr-live-slope">—</strong>
+                </div>
+                <div class="stat-pill">
+                  <small data-i18n="grR2Label">Regression R²</small>
+                  <strong id="gr-r2-val">—</strong>
+                </div>
+              </div>
+              <p class="tap-hint" id="gr-drag-hint" data-i18n="grStep1Tip">Balance the points evenly above and below the line — ignore any obvious outlier!</p>
+            </div>
+
+            <!-- Right Panel: Slope & Ea Calculation -->
+            <div class="card gr-calc-card">
+              <h3 data-i18n="grStep2Title">Step 2 · Compute Slope & Eₐ</h3>
+
+              <div class="triangle-readout" id="triangle-readout">
+                <div><span>P₁:</span> <strong id="tri-p1">—</strong></div>
+                <div><span>P₂:</span> <strong id="tri-p2">—</strong></div>
+                <div><span>Δy:</span> <strong id="tri-dy">—</strong></div>
+                <div><span>Δx:</span> <strong id="tri-dx">—</strong></div>
+              </div>
+
+              <div class="step-box">
+                <label for="gr-in-slope"><strong data-i18n="grSlopeInputLabel">Slope m = Δy / Δx (in K)</strong></label>
+                <div class="input-row">
+                  <input type="text" inputmode="text" id="gr-in-slope" class="warm-input" data-i18n-placeholder="grSlopePlace" placeholder="e.g. -6500" />
+                  <span class="unit-tag">K</span>
+                  <span class="step-status" id="gr-st-a"></span>
+                </div>
+                <div class="step-hint" id="gr-hint-a"></div>
+              </div>
+
+              <div class="step-box highlight-step">
+                <label for="gr-in-ea"><strong id="gr-ea-label" data-i18n="grEaInputLabel">Eₐ = −m × R ÷ 1000 (in kJ mol⁻¹)</strong></label>
+                <div class="r-inline-note" id="gr-r-inline-note" data-i18n="rConstInline">Given: R = 8.31 J K⁻¹ mol⁻¹ (divide by 1000 for kJ)</div>
+                <div class="input-row">
+                  <input type="text" inputmode="decimal" id="gr-in-ea" class="warm-input big-input" data-i18n-placeholder="grEaPlace" placeholder="e.g. 54.0" />
+                  <span class="unit-tag">kJ mol⁻¹</span>
+                  <span class="step-status" id="gr-st-b"></span>
+                </div>
+                <div class="step-hint" id="gr-hint-b"></div>
+              </div>
+
+              <div class="step-box bonus-step">
+                <label for="gr-in-lna"><strong id="gr-lna-label" data-i18n="grBonusIntercept">Bonus: y-intercept = ln(proxy A)</strong></label>
+                <div class="input-row">
+                  <input type="text" inputmode="text" id="gr-in-lna" class="warm-input" data-i18n-placeholder="grOptPlace" placeholder="optional" />
+                  <span class="step-status" id="gr-st-c"></span>
+                </div>
+              </div>
+
+              <div class="calc-actions">
+                <button type="button" class="primary-btn" id="btn-gr-check" data-i18n="grCheckBtn">Check Graphical Eₐ</button>
+                <button type="button" class="pill-btn soft-btn" id="btn-gr-hint" data-i18n="grHintBtn">Show Hint</button>
+                <button type="button" class="pill-btn ghost-btn" id="btn-gr-worked" data-i18n="grWorkedBtn">Show Worked Steps</button>
+              </div>
+
+              <div class="feedback-banner hidden" id="gr-feedback"></div>
+              <div class="worked-box hidden" id="gr-worked"></div>
+
+              <!-- Method Comparison Card -->
+              <div class="comparison-card hidden" id="gr-comparison">
+                <h4 data-i18n="grComparisonTitle">Method Showdown!</h4>
+                <div class="comp-bars" id="comp-bars"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== STAGE 4: REPORT & QUIZ ==================== -->
+      <section class="stage-panel" id="stage-report">
+        <div class="section-intro">
+          <div>
+            <h2 data-i18n="reportTitle">Lab Report & Mastery Quiz</h2>
+            <p data-i18n="reportLead">Review your activation energy results across all 3 reactions and test your Arrhenius intuition!</p>
+          </div>
+          <button type="button" class="pill-btn ghost-btn" id="btn-reset-all" data-i18n="resetBtn">Reset</button>
+        </div>
+
+        <div class="banner-mastered hidden" id="all-mastered-banner">
+          <span>🎉</span>
+          <strong data-i18n="allMasteredBanner">All 3 reactions unlocked! You are an Arrhenius Master!</strong>
+        </div>
+
+        <div class="card report-table-card">
+          <div class="table-scroll">
+            <table class="data-table report-table">
+              <thead>
+                <tr>
+                  <th data-i18n="tableReaction">Reaction</th>
+                  <th data-i18n="tableRuns">Runs</th>
+                  <th data-i18n="tableTP">Two-Point Eₐ</th>
+                  <th data-i18n="tableGR">Graphical Eₐ</th>
+                  <th data-i18n="tableTrue">True Eₐ</th>
+                  <th data-i18n="tableBadge">Badge</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quiz Section -->
+        <div class="card quiz-card">
+          <div class="card-head">
+            <h3>💡 <span data-i18n="quizTitle">Quick Concept Check (4 Questions)</span></h3>
+            <span class="chip chip-sage"><span data-i18n="quizScore">Quiz Score</span>: <strong id="quiz-score">0 / 4</strong></span>
+          </div>
+          <div class="quiz-list" id="quiz-list"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Floating Mini Scientific Calculator (for iPad convenience!) -->
+  <div class="floating-calc hidden" id="floating-calc" role="dialog" aria-label="Lab Calculator">
+    <div class="fcalc-head" id="fcalc-drag-handle">
+      <span>🧮 <strong data-i18n="calcHeader">Lab Calculator</strong></span>
+      <button type="button" class="icon-close" id="btn-close-calc" aria-label="Close">×</button>
+    </div>
+    <div class="fcalc-screen">
+      <div class="fcalc-expr" id="fcalc-expr">&nbsp;</div>
+      <div class="fcalc-val" id="fcalc-val">0</div>
+    </div>
+    <div class="fcalc-keys" id="fcalc-keys">
+      <button type="button" data-k="ln">ln(x)</button>
+      <button type="button" data-k="log">log₁₀</button>
+      <button type="button" data-k="inv">1/x</button>
+      <button type="button" data-k="C" class="key-accent">C</button>
+
+      <button type="button" data-k="7">7</button>
+      <button type="button" data-k="8">8</button>
+      <button type="button" data-k="9">9</button>
+      <button type="button" data-k="/" class="key-op">÷</button>
+
+      <button type="button" data-k="4">4</button>
+      <button type="button" data-k="5">5</button>
+      <button type="button" data-k="6">6</button>
+      <button type="button" data-k="*" class="key-op">×</button>
+
+      <button type="button" data-k="1">1</button>
+      <button type="button" data-k="2">2</button>
+      <button type="button" data-k="3">3</button>
+      <button type="button" data-k="-" class="key-op">−</button>
+
+      <button type="button" data-k="0">0</button>
+      <button type="button" data-k=".">.</button>
+      <button type="button" data-k="neg">±</button>
+      <button type="button" data-k="+" class="key-op">+</button>
+
+      <button type="button" data-k="back">⌫</button>
+      <button type="button" data-k="R">R=8.31</button>
+      <button type="button" data-k="=" class="key-eq span-2">=</button>
+    </div>
+  </div>
+
+  <!-- Formula Card Modal -->
+  <div class="modal-backdrop hidden" id="formula-modal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2>📘 <span data-i18n="guideTitle">Arrhenius Quick Formula Card</span></h2>
+        <button type="button" class="icon-close" id="btn-close-modal" aria-label="Close">×</button>
+      </div>
+      <p class="modal-intro" data-i18n="guideIntro">Everything you need — in one cozy cheat sheet!</p>
+      <div class="formula-sheet">
+        <div class="fs-item">
+          <span class="fs-tag" data-i18n="fsExpTag">Exponential Form</span>
+          <div class="fs-eq">k = A · e<sup>−E<sub>a</sub> / RT</sup></div>
+        </div>
+        <div class="fs-item">
+          <span class="fs-tag" data-i18n="fsLinTag">Straight-Line Form (Graphical)</span>
+          <div class="fs-eq">ln k = (−E<sub>a</sub> / R) · (1/T) + ln A</div>
+          <div class="fs-eq small-eq">log<sub>10</sub> k = (−E<sub>a</sub> / 2.303R) · (1/T) + log<sub>10</sub> A</div>
+          <small data-i18n="fsLinNote">Slope = −Eₐ / R (ln) or −Eₐ / 2.303R (log₁₀)</small>
+        </div>
+        <div class="fs-item">
+          <span class="fs-tag" data-i18n="fsTpTag">Two-Point Form (ln & log₁₀)</span>
+          <div class="fs-eq">ln(k<sub>2</sub> / k<sub>1</sub>) = (E<sub>a</sub> / R)(1/T<sub>1</sub> − 1/T<sub>2</sub>)</div>
+          <div class="fs-eq small-eq">log<sub>10</sub>(k<sub>2</sub> / k<sub>1</sub>) = (E<sub>a</sub> / 2.303R)(1/T<sub>1</sub> − 1/T<sub>2</sub>)</div>
+        </div>
+        <div class="fs-item warm">
+          <span class="fs-tag" data-i18n="fsConstTag">Constants & Units</span>
+          <div class="fs-eq small-eq">R = 8.31 J K<sup>−1</sup> mol<sup>−1</sup> &nbsp;·&nbsp; T (K) = T (°C) + 273</div>
+          <small data-i18n="fsConstNote">Eₐ (kJ mol⁻¹) = Eₐ (J mol⁻¹) ÷ 1000</small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="primary-btn" id="btn-got-it" data-i18n="gotIt">Got it!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="i18n.js"></script>
+  <script src="explorer.js"></script>
+  <script src="lab.js"></script>
+  <script src="calculator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
